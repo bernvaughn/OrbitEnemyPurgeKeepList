@@ -1,0 +1,45 @@
+using BepInEx.Configuration;
+
+namespace OrbitEnemyPurgeKeepList
+{
+    internal sealed class PluginConfig
+    {
+        private readonly ConfigEntry<string> keepList;
+        private string lastRaw;
+        private KeepList parsed = KeepList.Parse(string.Empty);
+
+        public PluginConfig(ConfigFile file)
+        {
+            EnablePurgeOnShipLeave = file.Bind("General", "EnablePurgeOnShipLeave", true,
+                "Purge leftover enemies when the end-of-round report shows and when the ship becomes ready to land.");
+            EnablePreLandingSweep = file.Bind("General", "EnablePreLandingSweep", true,
+                "Purge once more when the lever is pulled to land.");
+            keepList = file.Bind("General", "KeepList", string.Empty,
+                "Comma-separated enemy names to keep. Matches enemyType.enemyName or the GameObject name, ignoring case, spaces and a trailing (Clone).");
+            LogPurgedEnemies = file.Bind("General", "LogPurgedEnemies", true,
+                "Log each sweep with its trigger, and each enemy purged or kept, with both of its names.");
+        }
+
+        public ConfigEntry<bool> EnablePurgeOnShipLeave { get; }
+
+        public ConfigEntry<bool> EnablePreLandingSweep { get; }
+
+        public ConfigEntry<bool> LogPurgedEnemies { get; }
+
+        /// <summary>Current keep list. Re-parsed when the config value changes.</summary>
+        public KeepList Keep
+        {
+            get
+            {
+                var raw = keepList.Value;
+                if (!ReferenceEquals(raw, lastRaw) && raw != lastRaw)
+                {
+                    lastRaw = raw;
+                    parsed = KeepList.Parse(raw);
+                }
+
+                return parsed;
+            }
+        }
+    }
+}
