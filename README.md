@@ -16,14 +16,18 @@ Do not install V0id's OrbitEnemyPurge at the same time. Use one or the other.
 
 **By hand.** Install BepInExPack 5.4.2100. Unzip the package. Copy the `BepInEx/plugins/OrbitEnemyPurgeKeepList/` folder into the game's `BepInEx/plugins/` folder.
 
-## Planned config
+## Config
+
+File: `BepInEx/config/com.bernvaughn.orbitenemypurgekeeplist.cfg`, section `General`.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `EnablePurgeOnShipLeave` | `true` | Purge when the end-of-round report shows in orbit. |
-| `EnablePreLandingSweep` | `true` | Purge once more just before landing on a new moon. |
-| `KeepList` | empty | Comma-separated enemy names that are never purged. Case does not matter. |
-| `LogPurgedEnemies` | `true` | Log each enemy that is purged or kept, with its name. |
+| `EnablePurgeOnShipLeave` | `true` | Purge when the end-of-round report shows and when the ship becomes ready to land. |
+| `EnablePreLandingSweep` | `true` | Purge once more when the lever is pulled to land. |
+| `KeepList` | empty | Comma-separated names that are never purged. A name matches `enemyType.enemyName` or the GameObject name. Case, spaces around a name and a trailing `(Clone)` do not matter. |
+| `LogPurgedEnemies` | `true` | Log each sweep with its trigger, and each enemy purged or kept, with both names. |
+
+The host's list decides for networked enemies. A client never despawns a networked enemy. It only removes local objects that have no spawned network object.
 
 To find the name of a creature you want to keep, turn on `LogPurgedEnemies`, play one round, and read the name from the BepInEx log.
 
