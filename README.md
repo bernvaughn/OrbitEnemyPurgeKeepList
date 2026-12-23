@@ -6,7 +6,15 @@ Enemies that get attached to the ship can survive the trip to the next moon. Thi
 
 ## Status
 
-Early work. Nothing is released yet.
+Early work. Nothing is published on Thunderstore yet.
+
+## Install
+
+Do not install V0id's OrbitEnemyPurge at the same time. Use one or the other.
+
+**r2modman.** Download the package zip from a CI run or a GitHub release. In r2modman, open Settings, choose "Import local mod", and pick the zip. Once the mod is on Thunderstore, install it from there instead.
+
+**By hand.** Install BepInExPack 5.4.2100. Unzip the package. Copy the `BepInEx/plugins/OrbitEnemyPurgeKeepList/` folder into the game's `BepInEx/plugins/` folder.
 
 ## Planned config
 
@@ -35,6 +43,7 @@ Needs the .NET 10 SDK. The project compiles against NuGet reference packages, so
 make build   # dotnet build -c Release
 make test    # dotnet test -c Release
 make lint    # dotnet format --verify-no-changes
+make package # build, check versions, write dist/bernvaughn-OrbitEnemyPurgeKeepList-<version>.zip
 ```
 
-The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. Copy it into `BepInEx/plugins`. CI uploads it as the `OrbitEnemyPurgeKeepList` artifact.
+The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. `make package` writes the Thunderstore zip to `dist/`. CI uploads the package as the `bernvaughn-OrbitEnemyPurgeKeepList` artifact. A `v*` tag also attaches the zip to a GitHub release. The version must match in the csproj, `manifest.json` and the top `CHANGELOG.md` entry.

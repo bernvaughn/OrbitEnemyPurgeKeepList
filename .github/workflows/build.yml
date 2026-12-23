@@ -7,6 +7,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -22,8 +24,22 @@ jobs:
       - run: dotnet restore OrbitEnemyPurgeKeepList.sln
       - run: dotnet build OrbitEnemyPurgeKeepList.sln -c Release --no-restore
       - run: dotnet test OrbitEnemyPurgeKeepList.sln -c Release --no-build
+      - name: Check version
+        run: python3 scripts/check_version.py
+      - name: Check tag matches version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: python3 scripts/check_version.py --tag "$GITHUB_REF_NAME"
+      - name: Build Thunderstore package
+        run: python3 scripts/package.py
       - uses: actions/upload-artifact@v4
         with:
-          name: OrbitEnemyPurgeKeepList
-          path: src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll
+          name: bernvaughn-OrbitEnemyPurgeKeepList
+          path: dist/package/
           if-no-files-found: error
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/bernvaughn-OrbitEnemyPurgeKeepList-*.zip \
+            --title "$GITHUB_REF_NAME" --generate-notes
