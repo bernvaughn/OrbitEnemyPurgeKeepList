@@ -6,6 +6,12 @@ namespace OrbitEnemyPurgeKeepList
     /// <summary>Parsed keep list. Pure C#, no Unity types.</summary>
     public sealed class KeepList
     {
+        /// <summary>
+        /// Default keep list: the Hung to Dry jumping spider, the bunker spider and the loot bug.
+        /// Each creature has its enemy name and its object name.
+        /// </summary>
+        public const string DefaultCsv = "Jumping Spider, HungToDryJumpingSpider, Bunker Spider, SandSpider, Hoarding bug, HoarderBug";
+
         private const string CloneSuffix = "(Clone)";
 
         private readonly HashSet<string> names;
