@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+dist/
+*.zip
+
+# Never commit game files
+Assembly-CSharp*.dll
+UnityEngine*.dll
+Unity.*.dll
