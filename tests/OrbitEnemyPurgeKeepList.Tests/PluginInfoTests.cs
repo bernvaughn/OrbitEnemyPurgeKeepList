@@ -13,9 +13,9 @@ namespace OrbitEnemyPurgeKeepList.Tests
         }
 
         [Fact]
-        public void Version_is_0_1_0()
+        public void Version_is_0_1_1()
         {
-            Assert.Equal(new Version(0, 1, 0), Version.Parse(MyPluginInfo.PLUGIN_VERSION));
+            Assert.Equal(new Version(0, 1, 1), Version.Parse(MyPluginInfo.PLUGIN_VERSION));
         }
     }
 }

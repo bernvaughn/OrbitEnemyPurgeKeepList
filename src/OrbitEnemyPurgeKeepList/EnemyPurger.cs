@@ -16,6 +16,8 @@ namespace OrbitEnemyPurgeKeepList
             public int Purged;
             public int LeftForHost;
             public int Strays;
+            public int KeptParts;
+            public int KeptNests;
         }
 
         internal static void Purge(string trigger)
@@ -45,7 +47,8 @@ namespace OrbitEnemyPurgeKeepList
             var nm = NetworkManager.Singleton;
             var isHost = nm != null && nm.IsServer;
             var keep = Plugin.Cfg.Keep;
-            var verbose = Plugin.Cfg.LogPurgedEnemies.Value;
+            var details = Plugin.Cfg.LogSweepDetails.Value;
+            var verbose = Plugin.Cfg.LogPurgedEnemies.Value || details;
             var stats = new Stats();
             var keptEnemies = new List<EnemyAI>();
             var purgedEnemies = new HashSet<EnemyAI>();
@@ -68,7 +71,9 @@ namespace OrbitEnemyPurgeKeepList
                         seenTypes.Add(enemy.enemyType);
                     }
 
-                    if (keep.Matches(typeName, objName))
+                    var parents = ParentNames(enemy.transform);
+                    var match = KeepRule.FindMatch(keep, objName, typeName, parents);
+                    if (match != null)
                     {
                         keptEnemies.Add(enemy);
                         if (verbose)
@@ -76,16 +81,20 @@ namespace OrbitEnemyPurgeKeepList
                             Plugin.Log.LogInfo($"[{trigger}] kept enemy: enemyName='{typeName}' objectName='{objName}'");
                         }
 
+                        LogDetail(details, trigger, enemy, objName, typeName, parents, enemy.thisNetworkObject, SweepDecision.KeptByList, match);
                         continue;
                     }
 
                     if (IsProtected(enemy.gameObject))
                     {
                         keptEnemies.Add(enemy);
+                        LogDetail(details, trigger, enemy, objName, typeName, parents, enemy.thisNetworkObject, SweepDecision.Protected, null);
                         continue;
                     }
 
                     DetachProtectedChildren(enemy.transform, trigger);
+                    var enemyNo = enemy.thisNetworkObject != null ? enemy.thisNetworkObject : enemy.GetComponent<NetworkObject>();
+                    var wasSpawned = enemyNo != null && enemyNo.IsSpawned;
                     var action = Remove(enemy.gameObject, enemy.thisNetworkObject, isHost);
                     if (action == null)
                     {
@@ -103,6 +112,8 @@ namespace OrbitEnemyPurgeKeepList
                     {
                         Plugin.Log.LogInfo($"[{trigger}] {(action ?? "left for host")} enemy: enemyName='{typeName}' objectName='{objName}'");
                     }
+
+                    LogDetailRaw(details, trigger, "EnemyAI", objName, typeName, parents, wasSpawned, true, action == null ? SweepDecision.LeftForHost : SweepDecision.Purged, null);
                 }
                 catch (Exception e)
                 {
@@ -119,14 +130,49 @@ namespace OrbitEnemyPurgeKeepList
                 }
             }
 
-            SweepColliders(trigger, isHost, keep, purgedEnemies, stats, verbose);
-            SweepNests(trigger, isHost, keep, keptTypes, stats, verbose);
+            SweepColliders(trigger, isHost, keep, purgedEnemies, stats, verbose, details);
+            SweepNests(trigger, isHost, keep, keptTypes, stats, verbose, details);
             RebuildRoundManager(keptEnemies, seenTypes);
 
             if (verbose)
             {
-                Plugin.Log.LogInfo($"[{trigger}] sweep done ({(isHost ? "host" : "client")}): kept {keptEnemies.Count}, purged {stats.Purged}, left for host {stats.LeftForHost}, strays {stats.Strays}");
+                Plugin.Log.LogInfo($"[{trigger}] sweep done ({(isHost ? "host" : "client")}): kept {keptEnemies.Count}, kept parts {stats.KeptParts}, kept nests {stats.KeptNests}, purged {stats.Purged}, left for host {stats.LeftForHost}, strays {stats.Strays}");
             }
+        }
+
+        /// <summary>Names of all parents, scene root first. Excludes the object itself.</summary>
+        private static List<string> ParentNames(Transform t)
+        {
+            var names = new List<string>();
+            for (var p = t.parent; p != null; p = p.parent)
+            {
+                names.Add(p.gameObject.name);
+            }
+
+            names.Reverse();
+            return names;
+        }
+
+        private static void LogDetail(bool details, string trigger, Component c, string objName, string enemyName, List<string> parents, NetworkObject known, SweepDecision decision, string match)
+        {
+            if (!details)
+            {
+                return;
+            }
+
+            var no = known != null ? known : c.GetComponent<NetworkObject>();
+            LogDetailRaw(details, trigger, c.GetType().Name, objName, enemyName, parents, no != null && no.IsSpawned, c.gameObject.activeInHierarchy, decision, match);
+        }
+
+        private static void LogDetailRaw(bool details, string trigger, string type, string objName, string enemyName, List<string> parents, bool spawned, bool active, SweepDecision decision, string match)
+        {
+            if (!details)
+            {
+                return;
+            }
+
+            var matched = match != null ? $" (matched '{match}')" : string.Empty;
+            Plugin.Log.LogInfo($"[{trigger}] found {type}: object='{objName}' enemy='{enemyName}' parents='{string.Join(" > ", parents)}' spawned={spawned} active={active} decision={decision}{matched}");
         }
 
         /// <summary>Players, dead bodies and items are never removed.</summary>
@@ -189,7 +235,7 @@ namespace OrbitEnemyPurgeKeepList
             return "destroyed";
         }
 
-        private static void SweepColliders(string trigger, bool isHost, KeepList keep, HashSet<EnemyAI> purged, Stats stats, bool verbose)
+        private static void SweepColliders(string trigger, bool isHost, KeepList keep, HashSet<EnemyAI> purged, Stats stats, bool verbose, bool details)
         {
             var parts = Object.FindObjectsByType<EnemyAICollisionDetect>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var part in parts)
@@ -202,22 +248,36 @@ namespace OrbitEnemyPurgeKeepList
                     }
 
                     var owner = part.mainScript;
-                    if (owner != null)
-                    {
-                        // Owner alive: a kept enemy, or one that is not purged (e.g. left for host).
-                        if (!purged.Contains(owner))
-                        {
-                            continue;
-                        }
+                    var name = part.gameObject.name;
+                    var enemyName = owner != null && owner.enemyType != null ? owner.enemyType.enemyName : null;
+                    var parents = ParentNames(part.transform);
+                    var no = part.GetComponent<NetworkObject>();
 
-                        if (part.transform.IsChildOf(owner.transform))
-                        {
-                            continue; // goes away with its owner
-                        }
+                    // Rule: never remove a part whose owner is a living enemy that this sweep did not purge
+                    // (kept by list, left for host, or not matched). The part dies with its owner.
+                    if (owner != null && !purged.Contains(owner))
+                    {
+                        LogDetail(details, trigger, part, name, enemyName, parents, no, SweepDecision.KeptOwnerLives, null);
+                        continue;
                     }
 
-                    var name = part.gameObject.name;
-                    var action = Remove(part.gameObject, part.GetComponent<NetworkObject>(), isHost);
+                    // A part with no owner, or with a purged owner, is removed unless the keep list matches.
+                    var match = KeepRule.FindMatch(keep, name, enemyName, parents);
+                    if (match != null)
+                    {
+                        stats.KeptParts++;
+                        LogDetail(details, trigger, part, name, enemyName, parents, no, SweepDecision.KeptByList, match);
+                        continue;
+                    }
+
+                    if (owner != null && part.transform.IsChildOf(owner.transform))
+                    {
+                        LogDetail(details, trigger, part, name, enemyName, parents, no, SweepDecision.GoesWithOwner, null);
+                        continue; // goes away with its owner
+                    }
+
+                    var wasSpawned = no != null && no.IsSpawned;
+                    var action = Remove(part.gameObject, no, isHost);
                     if (action != null)
                     {
                         stats.Strays++;
@@ -226,6 +286,8 @@ namespace OrbitEnemyPurgeKeepList
                             Plugin.Log.LogInfo($"[{trigger}] {action} stray collider: objectName='{name}'");
                         }
                     }
+
+                    LogDetailRaw(details, trigger, nameof(EnemyAICollisionDetect), name, enemyName, parents, wasSpawned, true, RemoveDecision(part.gameObject, action), null);
                 }
                 catch (Exception e)
                 {
@@ -234,7 +296,17 @@ namespace OrbitEnemyPurgeKeepList
             }
         }
 
-        private static void SweepNests(string trigger, bool isHost, KeepList keep, HashSet<EnemyType> keptTypes, Stats stats, bool verbose)
+        private static SweepDecision RemoveDecision(GameObject go, string action)
+        {
+            if (action != null)
+            {
+                return SweepDecision.Purged;
+            }
+
+            return IsProtected(go) ? SweepDecision.Protected : SweepDecision.LeftForHost;
+        }
+
+        private static void SweepNests(string trigger, bool isHost, KeepList keep, HashSet<EnemyType> keptTypes, Stats stats, bool verbose, bool details)
         {
             var nests = Object.FindObjectsByType<EnemyAINestSpawnObject>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (var nest in nests)
@@ -249,12 +321,18 @@ namespace OrbitEnemyPurgeKeepList
                     var type = nest.enemyType;
                     var typeName = type != null ? type.enemyName : null;
                     var name = nest.gameObject.name;
-                    if ((type != null && keptTypes.Contains(type)) || keep.Matches(typeName, name))
+                    var parents = ParentNames(nest.transform);
+                    var nestNo = nest.GetComponent<NetworkObject>();
+                    var match = KeepRule.FindMatch(keep, name, typeName, parents);
+                    if (match != null || (type != null && keptTypes.Contains(type)))
                     {
+                        stats.KeptNests++;
+                        LogDetail(details, trigger, nest, name, typeName, parents, nestNo, SweepDecision.KeptByList, match ?? typeName);
                         continue;
                     }
 
-                    var action = Remove(nest.gameObject, nest.GetComponent<NetworkObject>(), isHost);
+                    var wasSpawned = nestNo != null && nestNo.IsSpawned;
+                    var action = Remove(nest.gameObject, nestNo, isHost);
                     if (action != null)
                     {
                         stats.Strays++;
@@ -263,6 +341,8 @@ namespace OrbitEnemyPurgeKeepList
                             Plugin.Log.LogInfo($"[{trigger}] {action} nest: enemyName='{typeName}' objectName='{name}'");
                         }
                     }
+
+                    LogDetailRaw(details, trigger, nameof(EnemyAINestSpawnObject), name, typeName, parents, wasSpawned, true, RemoveDecision(nest.gameObject, action), null);
                 }
                 catch (Exception e)
                 {

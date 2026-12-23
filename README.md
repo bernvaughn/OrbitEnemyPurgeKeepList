@@ -24,12 +24,23 @@ File: `BepInEx/config/com.bernvaughn.orbitenemypurgekeeplist.cfg`, section `Gene
 | --- | --- | --- |
 | `EnablePurgeOnShipLeave` | `true` | Purge when the end-of-round report shows and when the ship becomes ready to land. |
 | `EnablePreLandingSweep` | `true` | Purge once more when the lever is pulled to land. |
-| `KeepList` | empty | Comma-separated names that are never purged. A name matches `enemyType.enemyName` or the GameObject name. Case, spaces around a name and a trailing `(Clone)` do not matter. |
+| `KeepList` | empty | Comma-separated names that are never purged. A name matches `enemyType.enemyName`, the GameObject name, or the GameObject name of any parent up to the scene root. Enemy parts and nests are kept the same way. Case, spaces around a name and a trailing `(Clone)` do not matter. |
 | `LogPurgedEnemies` | `true` | Log each sweep with its trigger, and each enemy purged or kept, with both names. |
+| `LogSweepDetails` | `false` | Log every enemy, enemy part and nest each sweep finds: names, parent names, network state and the decision. |
 
 The host's list decides for networked enemies. A client never despawns a networked enemy. It only removes local objects that have no spawned network object.
 
-To find the name of a creature you want to keep, turn on `LogPurgedEnemies`, play one round, and read the name from the BepInEx log.
+To find the name of a creature you want to keep, turn on `LogSweepDetails`, play one round, and read the names from the BepInEx log. Each line shows the object name, the enemy name, the parents (root first) and the decision. Put any of those names in `KeepList`.
+
+### Example: Hung to Dry
+
+To keep the friendly jumping spider from Hung to Dry, set:
+
+```
+KeepList = HungToDryJumpingSpider, Jumping Spider
+```
+
+A part or nest is kept when its own name, its enemy name or any parent name is on the list. A part whose owner is a living enemy that the sweep did not purge is never removed.
 
 ## Credit
 

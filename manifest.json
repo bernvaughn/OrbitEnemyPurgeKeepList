@@ -1,6 +1,6 @@
 {
   "name": "OrbitEnemyPurgeKeepList",
-  "version_number": "0.1.0",
+  "version_number": "0.1.1",
   "website_url": "https://github.com/bernvaughn/OrbitEnemyPurgeKeepList",
   "description": "Removes leftover enemies while the ship is in orbit, except the creatures on your keep list. Inspired by V0id's OrbitEnemyPurge.",
   "dependencies": [
