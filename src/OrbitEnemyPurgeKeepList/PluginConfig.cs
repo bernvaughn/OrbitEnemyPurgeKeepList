@@ -14,8 +14,8 @@ namespace OrbitEnemyPurgeKeepList
                 "Purge leftover enemies when the end-of-round report shows and when the ship becomes ready to land.");
             EnablePreLandingSweep = file.Bind("General", "EnablePreLandingSweep", true,
                 "Purge once more when the lever is pulled to land.");
-            keepList = file.Bind("General", "KeepList", string.Empty,
-                "Comma-separated enemy names to keep. Matches enemyType.enemyName, the GameObject name, or the GameObject name of any parent, ignoring case, spaces and a trailing (Clone).");
+            keepList = file.Bind("General", "KeepList", KeepList.DefaultCsv,
+                "Comma-separated enemy names to keep. The default keeps the Hung to Dry jumping spider, the bunker spider and the loot bug. Leave it empty to purge every enemy. Matches enemyType.enemyName, the GameObject name, or the GameObject name of any parent, ignoring case, spaces and a trailing (Clone).");
             LogPurgedEnemies = file.Bind("General", "LogPurgedEnemies", true,
                 "Log each sweep with its trigger, and each enemy purged or kept, with both of its names.");
             LogSweepDetails = file.Bind("General", "LogSweepDetails", false,

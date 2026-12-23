@@ -6,7 +6,7 @@
     <RootNamespace>OrbitEnemyPurgeKeepList</RootNamespace>
     <Product>OrbitEnemyPurgeKeepList</Product>
     <!-- Single source of truth for version and GUID. BepInEx.PluginInfoProps generates MyPluginInfo from these. -->
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <BepInExPluginGuid>com.bernvaughn.orbitenemypurgekeeplist</BepInExPluginGuid>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>

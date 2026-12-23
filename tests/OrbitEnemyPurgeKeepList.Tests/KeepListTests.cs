@@ -76,6 +76,34 @@ namespace OrbitEnemyPurgeKeepList.Tests
         }
 
         [Fact]
+        public void Default_has_six_names()
+        {
+            Assert.Equal(6, KeepList.Parse(KeepList.DefaultCsv).Count);
+        }
+
+        [Theory]
+        [InlineData("Jumping Spider")]
+        [InlineData("HungToDryJumpingSpider(Clone)")]
+        [InlineData("bunker spider")]
+        [InlineData("SandSpider(Clone)")]
+        [InlineData("Hoarding bug")]
+        [InlineData("HoarderBug(Clone)")]
+        public void Default_keeps(string name)
+        {
+            Assert.True(KeepList.Parse(KeepList.DefaultCsv).Contains(name));
+        }
+
+        [Theory]
+        [InlineData("Polter Bug")]
+        [InlineData("PolterBug(Clone)")]
+        [InlineData("MouthDog")]
+        [InlineData("Flowerman")]
+        public void Default_does_not_keep(string name)
+        {
+            Assert.False(KeepList.Parse(KeepList.DefaultCsv).Contains(name));
+        }
+
+        [Fact]
         public void Only_one_clone_suffix_is_stripped()
         {
             var k = KeepList.Parse("Bob");
