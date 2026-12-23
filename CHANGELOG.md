@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- New config `ReleaseHeldPlayers` (default on). Before each orbit sweep, the host frees every player that Hung to Dry reports as wrapped, hung, buried or dormant. It uses the public `HungToDryAPI.CutDown` call.
+- A purged enemy that holds a player in a base-game special animation now lets go first, through the game's own `CancelSpecialAnimationWithPlayer`.
+- Release runs only in orbit (report screen, ready to land, pre-landing) and never during a round. It runs even when the sweep switch is off.
+- Hung to Dry is a soft dependency. The mod loads and works without it. One start-up line says whether the API was found. One line is logged per released player.
+
 ## 0.1.2
 
 - The default `KeepList` now keeps three creatures: the Hung to Dry jumping spider, the bunker spider and the loot bug (six names).

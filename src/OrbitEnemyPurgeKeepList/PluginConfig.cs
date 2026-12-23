@@ -16,11 +16,15 @@ namespace OrbitEnemyPurgeKeepList
                 "Purge once more when the lever is pulled to land.");
             keepList = file.Bind("General", "KeepList", KeepList.DefaultCsv,
                 "Comma-separated enemy names to keep. The default keeps the Hung to Dry jumping spider, the bunker spider and the loot bug. Leave it empty to purge every enemy. Matches enemyType.enemyName, the GameObject name, or the GameObject name of any parent, ignoring case, spaces and a trailing (Clone).");
+            ReleaseHeldPlayers = file.Bind("General", "ReleaseHeldPlayers", true,
+                "Before an orbit sweep, free players held by Hung to Dry (wrapped, hung, buried, dormant) and by a purged enemy's base-game hold. Host only. Never during a round.");
             LogPurgedEnemies = file.Bind("General", "LogPurgedEnemies", true,
                 "Log each sweep with its trigger, and each enemy purged or kept, with both of its names.");
             LogSweepDetails = file.Bind("General", "LogSweepDetails", false,
                 "Log every enemy, enemy part and nest each sweep finds, with its names, parent names, network state and the decision. Use it to find keep-list names.");
         }
+
+        public ConfigEntry<bool> ReleaseHeldPlayers { get; }
 
         public ConfigEntry<bool> LogSweepDetails { get; }
 

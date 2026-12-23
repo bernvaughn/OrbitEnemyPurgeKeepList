@@ -92,9 +92,14 @@ namespace OrbitEnemyPurgeKeepList
                         continue;
                     }
 
-                    DetachProtectedChildren(enemy.transform, trigger);
                     var enemyNo = enemy.thisNetworkObject != null ? enemy.thisNetworkObject : enemy.GetComponent<NetworkObject>();
                     var wasSpawned = enemyNo != null && enemyNo.IsSpawned;
+                    if (isHost || !wasSpawned)
+                    {
+                        HeldPlayerReleaser.CancelEnemyHold(enemy, trigger);
+                    }
+
+                    DetachProtectedChildren(enemy.transform, trigger);
                     var action = Remove(enemy.gameObject, enemy.thisNetworkObject, isHost);
                     if (action == null)
                     {

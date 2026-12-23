@@ -25,6 +25,7 @@ File: `BepInEx/config/com.bernvaughn.orbitenemypurgekeeplist.cfg`, section `Gene
 | `EnablePurgeOnShipLeave` | `true` | Purge when the end-of-round report shows and when the ship becomes ready to land. |
 | `EnablePreLandingSweep` | `true` | Purge once more when the lever is pulled to land. |
 | `KeepList` | `Jumping Spider, HungToDryJumpingSpider, Bunker Spider, SandSpider, Hoarding bug, HoarderBug` | Comma-separated names that are never purged. An empty value purges everything. A name matches `enemyType.enemyName`, the GameObject name, or the GameObject name of any parent up to the scene root. Enemy parts and nests are kept the same way. Case, spaces around a name and a trailing `(Clone)` do not matter. |
+| `ReleaseHeldPlayers` | `true` | Before each orbit sweep, free players held by Hung to Dry and by a purged enemy. Host only. |
 | `LogPurgedEnemies` | `true` | Log each sweep with its trigger, and each enemy purged or kept, with both names. |
 | `LogSweepDetails` | `false` | Log every enemy, enemy part and nest each sweep finds: names, parent names, network state and the decision. |
 
@@ -45,6 +46,18 @@ The Hung to Dry names are harmless without that mod. They match nothing and log 
 An existing config file keeps its saved value. BepInEx does this. To get the new default, clear the value in r2modman's config editor and use "reset", or delete `BepInEx/config/com.bernvaughn.orbitenemypurgekeeplist.cfg`.
 
 A part or nest is kept when its own name, its enemy name or any parent name is on the list. A part whose owner is a living enemy that the sweep did not purge is never removed.
+
+## Hung to Dry
+
+Hung to Dry is a soft dependency (GUID `Militus.HungToDry`). The mod loads and works without it.
+
+- Before each orbit sweep (report screen, ready to land, pre-landing), the host frees each player that Hung to Dry reports as wrapped, hung, buried or dormant. It calls `HungToDryAPI.CutDown`.
+- Nobody is released while a round is in progress on a moon.
+- The release also runs when the sweep switch for that trigger is off.
+- A purged enemy that holds a player in a base-game special animation lets go before it is removed.
+- The log has one start-up line about the API, and one line for each released player.
+- The mod calls only the public API, by reflection. It has no reference to the Hung to Dry DLL. If a member is missing, it logs one warning and skips the release.
+- Set `ReleaseHeldPlayers` to `false` to turn this off.
 
 ## Credit
 

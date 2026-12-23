@@ -15,6 +15,7 @@ namespace OrbitEnemyPurgeKeepList.Patches
                     return;
                 }
 
+                HeldPlayerReleaser.ReleaseAll(trigger);
                 var enabled = preLanding ? cfg.EnablePreLandingSweep.Value : cfg.EnablePurgeOnShipLeave.Value;
                 if (enabled)
                 {
@@ -36,7 +37,7 @@ namespace OrbitEnemyPurgeKeepList.Patches
         {
             if (displayInfo)
             {
-                PurgePatches.Run("SwitchMapMonitorPurpose", false);
+                PurgePatches.Run(ReleaseRule.TriggerReport, false);
             }
         }
     }
@@ -47,7 +48,7 @@ namespace OrbitEnemyPurgeKeepList.Patches
         [HarmonyPostfix]
         private static void Postfix()
         {
-            PurgePatches.Run("SetShipReadyToLand", false);
+            PurgePatches.Run(ReleaseRule.TriggerReadyToLand, false);
         }
     }
 
@@ -57,7 +58,7 @@ namespace OrbitEnemyPurgeKeepList.Patches
         [HarmonyPostfix]
         private static void Postfix()
         {
-            PurgePatches.Run("StartGame", true);
+            PurgePatches.Run(ReleaseRule.TriggerPreLanding, true);
         }
     }
 }
