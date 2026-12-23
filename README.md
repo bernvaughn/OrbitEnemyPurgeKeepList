@@ -26,3 +26,15 @@ Inspired by [OrbitEnemyPurge](https://thunderstore.io/c/lethal-company/p/V0id/Or
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Build
+
+Needs the .NET 10 SDK. The project compiles against NuGet reference packages, so no game install is needed.
+
+```sh
+make build   # dotnet build -c Release
+make test    # dotnet test -c Release
+make lint    # dotnet format --verify-no-changes
+```
+
+The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. Copy it into `BepInEx/plugins`. CI uploads it as the `OrbitEnemyPurgeKeepList` artifact.

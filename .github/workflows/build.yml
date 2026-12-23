@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Fail if a DLL is committed
+        run: |
+          if [ -n "$(git ls-files '*.dll')" ]; then
+            git ls-files '*.dll'
+            echo "DLL files must not be committed" >&2
+            exit 1
+          fi
+      - run: dotnet restore OrbitEnemyPurgeKeepList.sln
+      - run: dotnet build OrbitEnemyPurgeKeepList.sln -c Release --no-restore
+      - run: dotnet test OrbitEnemyPurgeKeepList.sln -c Release --no-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OrbitEnemyPurgeKeepList
+          path: src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll
+          if-no-files-found: error
