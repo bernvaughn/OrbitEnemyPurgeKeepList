@@ -15,10 +15,14 @@ namespace OrbitEnemyPurgeKeepList
             EnablePreLandingSweep = file.Bind("General", "EnablePreLandingSweep", true,
                 "Purge once more when the lever is pulled to land.");
             keepList = file.Bind("General", "KeepList", string.Empty,
-                "Comma-separated enemy names to keep. Matches enemyType.enemyName or the GameObject name, ignoring case, spaces and a trailing (Clone).");
+                "Comma-separated enemy names to keep. Matches enemyType.enemyName, the GameObject name, or the GameObject name of any parent, ignoring case, spaces and a trailing (Clone).");
             LogPurgedEnemies = file.Bind("General", "LogPurgedEnemies", true,
                 "Log each sweep with its trigger, and each enemy purged or kept, with both of its names.");
+            LogSweepDetails = file.Bind("General", "LogSweepDetails", false,
+                "Log every enemy, enemy part and nest each sweep finds, with its names, parent names, network state and the decision. Use it to find keep-list names.");
         }
+
+        public ConfigEntry<bool> LogSweepDetails { get; }
 
         public ConfigEntry<bool> EnablePurgeOnShipLeave { get; }
 
