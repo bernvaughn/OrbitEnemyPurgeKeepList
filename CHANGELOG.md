@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release. No code changes since 0.1.5.
+
 ## 0.1.5
 
 - Release tooling (no mod changes): a `v*` tag can now publish to Thunderstore from CI, after the owner approves. New `thunderstore.toml`, new version checks and a "Releasing" section in the README.

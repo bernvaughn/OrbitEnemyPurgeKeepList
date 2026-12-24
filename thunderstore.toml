@@ -9,7 +9,7 @@ schemaVersion = "0.0.1"
 [package]
 namespace = "bernvaughn"
 name = "OrbitEnemyPurgeKeepList"
-versionNumber = "0.1.5"
+versionNumber = "1.0.0"
 description = "Removes leftover enemies while the ship is in orbit, except the creatures on your keep list. Inspired by V0id's OrbitEnemyPurge."
 websiteUrl = "https://github.com/bernvaughn/OrbitEnemyPurgeKeepList"
 containsNsfwContent = false
