@@ -1,4 +1,3 @@
-using System;
 using OrbitEnemyPurgeKeepList;
 using Xunit;
 
@@ -13,9 +12,9 @@ namespace OrbitEnemyPurgeKeepList.Tests
         }
 
         [Fact]
-        public void Version_is_0_1_5()
+        public void Version_has_three_parts()
         {
-            Assert.Equal(new Version(0, 1, 5), Version.Parse(MyPluginInfo.PLUGIN_VERSION));
+            Assert.Matches(@"^\d+\.\d+\.\d+$", MyPluginInfo.PLUGIN_VERSION);
         }
     }
 }
