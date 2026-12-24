@@ -59,6 +59,34 @@ Hung to Dry is a soft dependency (GUID `Militus.HungToDry`). The mod loads and w
 - The mod calls only the public API, by reflection. It has no reference to the Hung to Dry DLL. If a member is missing, it logs one warning and skips the release.
 - Set `ReleaseHeldPlayers` to `false` to turn this off.
 
+## Tested with Hung to Dry
+
+[Hung to Dry](https://thunderstore.io/c/lethal-company/p/Militus/Hung_to_Dry/) by Militus ([source](https://github.com/Militus1/Hung_to_Dry)) adds a friendly jumping spider. It can stow away on the ship and stay with the crew between moons. Players can name it.
+
+**The problem.** With Hung to Dry 1.23.2 and V0id's OrbitEnemyPurge 1.0.0, the stowaway jumping spider was removed the moment the lever was pulled to land. OrbitEnemyPurge logged: `Purging enemy 'skin' (PreLandingSweep | Status: In Orbit)`.
+
+**This mod, same test.** The stowaway survived orbit, landing, a day on the moon and a second take-off. This mod only looks at real enemies, their parts and their nests. In orbit the Hung to Dry stowaway is none of these, so this mod never touches it. The default keep list also names the jumping spider, in case Hung to Dry changes.
+
+**Purge still works.** A bunker spider and two loot bugs spawned on the ship in orbit were removed at the pre-landing sweep. The log said `purged 3`.
+
+**The keep list works.** With `Bunker Spider` on the keep list, the log said `kept 2, purged 3`. Two bunker spiders stayed. Three loot bugs were removed.
+
+**What usually happens.** The game already removes ordinary moon enemies when the ship leaves. So most sweeps find nothing. This mod matters for creatures that survive that step.
+
+**How it was tested.** One player hosting, solo, on a large modpack, on 2026-12-23. Versions: this mod 0.1.0 and 0.1.1, Hung to Dry 1.23.2, OrbitEnemyPurge 1.0.0. It was not tested as a client in another host's lobby. These versions date this section.
+
+### Comparison
+
+| | OrbitEnemyPurge by V0id | This mod |
+| --- | --- | --- |
+| Removes hostile leftovers in orbit | Yes | Yes |
+| Keep list | No | Yes (`KeepList`) |
+| Hung to Dry stowaway spider | Removed | Survives |
+| Settings in r2modman | Not covered by this test | Yes (BepInEx config) |
+| Frees a held player before a purge | Not covered by this test | Yes (`ReleaseHeldPlayers`, since 0.1.3) |
+
+The idea comes from [OrbitEnemyPurge](https://thunderstore.io/c/lethal-company/p/V0id/OrbitEnemyPurge/) by V0id. Thank you to V0id for it.
+
 ## Credit
 
 Inspired by [OrbitEnemyPurge](https://thunderstore.io/c/lethal-company/p/V0id/OrbitEnemyPurge/) by V0id. This mod is written from scratch and shares no code with it. Do not install both: use one or the other.
