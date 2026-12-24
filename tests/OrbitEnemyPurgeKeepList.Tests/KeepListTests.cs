@@ -76,9 +76,9 @@ namespace OrbitEnemyPurgeKeepList.Tests
         }
 
         [Fact]
-        public void Default_has_six_names()
+        public void Default_has_eight_names()
         {
-            Assert.Equal(6, KeepList.Parse(KeepList.DefaultCsv).Count);
+            Assert.Equal(8, KeepList.Parse(KeepList.DefaultCsv).Count);
         }
 
         [Theory]
@@ -88,6 +88,9 @@ namespace OrbitEnemyPurgeKeepList.Tests
         [InlineData("SandSpider(Clone)")]
         [InlineData("Hoarding bug")]
         [InlineData("HoarderBug(Clone)")]
+        [InlineData("Business Goo")]
+        [InlineData("business goo")]
+        [InlineData("GoodForBusiness_Goo(Clone)")]
         public void Default_keeps(string name)
         {
             Assert.True(KeepList.Parse(KeepList.DefaultCsv).Contains(name));

@@ -7,10 +7,10 @@ namespace OrbitEnemyPurgeKeepList
     public sealed class KeepList
     {
         /// <summary>
-        /// Default keep list: the Hung to Dry jumping spider, the bunker spider and the loot bug.
+        /// Default keep list: the Hung to Dry jumping spider, the bunker spider, the loot bug and the Business Goo from Goo'd for Business.
         /// Each creature has its enemy name and its object name.
         /// </summary>
-        public const string DefaultCsv = "Jumping Spider, HungToDryJumpingSpider, Bunker Spider, SandSpider, Hoarding bug, HoarderBug";
+        public const string DefaultCsv = "Jumping Spider, HungToDryJumpingSpider, Bunker Spider, SandSpider, Hoarding bug, HoarderBug, Business Goo, GoodForBusiness_Goo";
 
         private const string CloneSuffix = "(Clone)";
 
