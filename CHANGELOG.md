@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5
+
+- The default keep list now keeps four creatures (eight names). It adds the Business Goo from Goo'd for Business: `Business Goo`, `GoodForBusiness_Goo`.
+- `Polter Bug` is still not on the list.
+- Without that mod the names match nothing and log nothing.
+- A saved config keeps its saved value. Reset the value or delete the config file to get the new default.
+
 ## 0.1.4
 
 - README: new section "Tested with Hung to Dry" with the play test results and a comparison with OrbitEnemyPurge. No code changes.

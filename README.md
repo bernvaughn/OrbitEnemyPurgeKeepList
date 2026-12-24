@@ -24,7 +24,7 @@ File: `BepInEx/config/com.bernvaughn.orbitenemypurgekeeplist.cfg`, section `Gene
 | --- | --- | --- |
 | `EnablePurgeOnShipLeave` | `true` | Purge when the end-of-round report shows and when the ship becomes ready to land. |
 | `EnablePreLandingSweep` | `true` | Purge once more when the lever is pulled to land. |
-| `KeepList` | `Jumping Spider, HungToDryJumpingSpider, Bunker Spider, SandSpider, Hoarding bug, HoarderBug` | Comma-separated names that are never purged. An empty value purges everything. A name matches `enemyType.enemyName`, the GameObject name, or the GameObject name of any parent up to the scene root. Enemy parts and nests are kept the same way. Case, spaces around a name and a trailing `(Clone)` do not matter. |
+| `KeepList` | `Jumping Spider, HungToDryJumpingSpider, Bunker Spider, SandSpider, Hoarding bug, HoarderBug, Business Goo, GoodForBusiness_Goo` | Comma-separated names that are never purged. An empty value purges everything. A name matches `enemyType.enemyName`, the GameObject name, or the GameObject name of any parent up to the scene root. Enemy parts and nests are kept the same way. Case, spaces around a name and a trailing `(Clone)` do not matter. |
 | `ReleaseHeldPlayers` | `true` | Before each orbit sweep, free players held by Hung to Dry and by a purged enemy. Host only. |
 | `LogPurgedEnemies` | `true` | Log each sweep with its trigger, and each enemy purged or kept, with both names. |
 | `LogSweepDetails` | `false` | Log every enemy, enemy part and nest each sweep finds: names, parent names, network state and the decision. |
@@ -35,13 +35,14 @@ To find the name of a creature you want to keep, turn on `LogSweepDetails`, play
 
 ### Default keep list
 
-The default keeps three creatures. Each has an enemy name and an object name:
+The default keeps four creatures. Each has an enemy name and an object name:
 
 - Hung to Dry jumping spider: `Jumping Spider`, `HungToDryJumpingSpider`
 - Bunker spider (base game): `Bunker Spider`, `SandSpider`
 - Loot bug (base game): `Hoarding bug`, `HoarderBug`
+- Business Goo (Goo'd for Business by bernvaughn): `Business Goo`, `GoodForBusiness_Goo`
 
-The Hung to Dry names are harmless without that mod. They match nothing and log nothing. `Polter Bug` is not on the list. To keep more creatures, add their names. To purge everything, set the value to empty.
+The Hung to Dry and Goo'd for Business names are harmless without those mods. They match nothing and log nothing. `Polter Bug` is not on the list. To keep more creatures, add their names. To purge everything, set the value to empty.
 
 An existing config file keeps its saved value. BepInEx does this. To get the new default, clear the value in r2modman's config editor and use "reset", or delete `BepInEx/config/com.bernvaughn.orbitenemypurgekeeplist.cfg`.
 
