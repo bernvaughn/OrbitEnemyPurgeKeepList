@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-24
 
 - Release tooling (no mod changes): a manual "release" workflow now raises the version, tags, makes the GitHub release and publishes. Releases no longer start from a hand-pushed tag.
 
