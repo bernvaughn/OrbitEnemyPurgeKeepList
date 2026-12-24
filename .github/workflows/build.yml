@@ -8,7 +8,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -28,9 +28,6 @@ jobs:
         run: python3 -m unittest discover -s tests/scripts
       - name: Check version
         run: python3 scripts/check_version.py
-      - name: Check tag matches version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: python3 scripts/check_version.py --tag "$GITHUB_REF_NAME"
       - name: Build Thunderstore package
         run: python3 scripts/package.py
       - uses: actions/upload-artifact@v4
@@ -43,54 +40,3 @@ jobs:
           name: thunderstore-zip
           path: dist/bernvaughn-OrbitEnemyPurgeKeepList-*.zip
           if-no-files-found: error
-      - name: Create GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "$GITHUB_REF_NAME" dist/bernvaughn-OrbitEnemyPurgeKeepList-*.zip \
-            --title "$GITHUB_REF_NAME" --generate-notes
-
-  publish-thunderstore:
-    needs: build
-    if: >-
-      github.event_name == 'push' &&
-      startsWith(github.ref, 'refs/tags/v') &&
-      github.repository == 'bernvaughn/OrbitEnemyPurgeKeepList'
-    runs-on: ubuntu-latest
-    environment: thunderstore
-    concurrency: thunderstore-publish
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: thunderstore-zip
-          path: dist
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-      - name: Require the Thunderstore token
-        env:
-          TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
-        run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::error::THUNDERSTORE_TOKEN secret is missing. See README > Releasing."
-            exit 1
-          fi
-      - name: Check the zip against the tag and thunderstore.toml
-        run: |
-          zips=(dist/*.zip)
-          if [ "${#zips[@]}" -ne 1 ] || [ ! -f "${zips[0]}" ]; then
-            echo "::error::Expected exactly one zip in dist/, found: ${zips[*]}"
-            exit 1
-          fi
-          python3 scripts/check_version.py --tag "$GITHUB_REF_NAME" --zip "${zips[0]}"
-          echo "ZIP=${zips[0]}" >> "$GITHUB_ENV"
-      - name: Install tcli
-        run: dotnet tool install tcli --version 0.2.4 --tool-path .tcli
-      - name: Publish to Thunderstore
-        env:
-          TCLI_AUTH_TOKEN: ${{ secrets.THUNDERSTORE_TOKEN }}
-        run: .tcli/tcli publish --config-path thunderstore.toml --file "$ZIP"
