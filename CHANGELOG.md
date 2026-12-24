@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4
+
+- README: new section "Tested with Hung to Dry" with the play test results and a comparison with OrbitEnemyPurge. No code changes.
+
 ## 0.1.3
 
 - New config `ReleaseHeldPlayers` (default on). Before each orbit sweep, the host frees every player that Hung to Dry reports as wrapped, hung, buried or dormant. It uses the public `HungToDryAPI.CutDown` call.
