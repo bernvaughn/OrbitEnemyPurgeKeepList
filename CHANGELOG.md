@@ -2,6 +2,7 @@
 
 ## 0.1.5
 
+- Release tooling (no mod changes): a `v*` tag can now publish to Thunderstore from CI, after the owner approves. New `thunderstore.toml`, new version checks and a "Releasing" section in the README.
 - The default keep list now keeps four creatures (eight names). It adds the Business Goo from Goo'd for Business: `Business Goo`, `GoodForBusiness_Goo`.
 - `Polter Bug` is still not on the list.
 - Without that mod the names match nothing and log nothing.

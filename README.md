@@ -107,4 +107,25 @@ make lint    # dotnet format --verify-no-changes
 make package # build, check versions, write dist/bernvaughn-OrbitEnemyPurgeKeepList-<version>.zip
 ```
 
-The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. `make package` writes the Thunderstore zip to `dist/`. CI uploads the package as the `bernvaughn-OrbitEnemyPurgeKeepList` artifact. A `v*` tag also attaches the zip to a GitHub release. The version must match in the csproj, `manifest.json` and the top `CHANGELOG.md` entry.
+The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. `make package` writes the Thunderstore zip to `dist/`. CI uploads the package as the `bernvaughn-OrbitEnemyPurgeKeepList` artifact. A `v*` tag also attaches the zip to a GitHub release. The version must match in the csproj, `manifest.json`, `thunderstore.toml` and the top `CHANGELOG.md` entry. `make test` also runs the Python checks in `tests/scripts`.
+
+## Releasing
+
+A `v*` tag builds the zip, makes a GitHub release and then publishes the same zip to Thunderstore. The owner must approve the publish.
+
+One-time setup:
+
+1. Make a Thunderstore team named `bernvaughn` and add a service account (Team settings, Service accounts).
+2. Save the service account token as the repo secret `THUNDERSTORE_TOKEN`.
+3. Create the GitHub environment `thunderstore` and add the owner as required reviewer.
+
+Each release:
+
+1. Raise the version in the csproj, `manifest.json`, `thunderstore.toml` and `CHANGELOG.md`.
+2. Open a PR and merge it.
+3. Push the tag `vX.Y.Z`.
+4. Open the Actions run and approve the `thunderstore` deployment.
+
+A Thunderstore version cannot be replaced or reused. A bad upload needs a new version. A failed upload leaves the GitHub release in place. Re-run the failed job, or upload the release zip by hand.
+
+The package team, community and categories are in `thunderstore.toml`.
