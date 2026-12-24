@@ -1,0 +1,29 @@
+# Config for `tcli publish` only. scripts/package.py builds the zip.
+# Edit the categories here. Slugs checked on 2026-12-24 against
+# https://thunderstore.io/api/experimental/community/lethal-company/category/
+# scripts/check_version.py checks this file against manifest.json and the zip.
+
+[config]
+schemaVersion = "0.0.1"
+
+[package]
+namespace = "bernvaughn"
+name = "OrbitEnemyPurgeKeepList"
+versionNumber = "0.1.5"
+description = "Removes leftover enemies while the ship is in orbit, except the creatures on your keep list. Inspired by V0id's OrbitEnemyPurge."
+websiteUrl = "https://github.com/bernvaughn/OrbitEnemyPurgeKeepList"
+containsNsfwContent = false
+
+[package.dependencies]
+
+[build]
+icon = "./icon.png"
+readme = "./README.md"
+outdir = "./dist"
+
+[publish]
+repository = "https://thunderstore.io"
+communities = ["lethal-company"]
+
+[publish.categories]
+lethal-company = ["mods", "bug-fixes", "ai-generated", "bepinex", "serverside", "tweaks-and-quality-of-life"]

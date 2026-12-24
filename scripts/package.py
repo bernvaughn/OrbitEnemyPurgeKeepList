@@ -6,6 +6,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+from check_version import zip_name
+
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "OrbitEnemyPurgeKeepList"
 DLL = ROOT / f"src/{NAME}/bin/Release/netstandard2.1/{NAME}.dll"
@@ -31,7 +33,7 @@ def main():
     (stage / DLL_DEST).parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(DLL, stage / DLL_DEST)
     expected = sorted(TOP + [DLL_DEST])
-    zip_path = ROOT / f"dist/bernvaughn-{NAME}-{version}.zip"
+    zip_path = ROOT / "dist" / zip_name(ROOT)
     zip_path.unlink(missing_ok=True)
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
         for rel in expected:

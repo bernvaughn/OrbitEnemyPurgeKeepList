@@ -7,6 +7,7 @@ build:
 
 test:
 	dotnet test $(SLN) -c Release
+	python3 -m unittest discover -s tests/scripts
 
 lint:
 	dotnet format $(SLN) --verify-no-changes
