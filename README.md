@@ -92,6 +92,31 @@ The idea comes from [OrbitEnemyPurge](https://thunderstore.io/c/lethal-company/p
 
 Inspired by [OrbitEnemyPurge](https://thunderstore.io/c/lethal-company/p/V0id/OrbitEnemyPurge/) by V0id. This mod is written from scratch and shares no code with it. Do not install both: use one or the other.
 
+## What it cost to build
+
+AI agents wrote this mod. The owner planned it, play-tested it and approved each release. This is what the work cost, measured after release **1.0.1** on 2026-12-24.
+
+| Item | What it covers | Estimate | Paid |
+|---|---|---|---|
+| 🤖 Build agent tokens | 10 stories, 51 agent sessions, 374 turns | $12.95 at list prices | $0 (subscription) |
+| 🧭 Planning session tokens | One long assistant session: writing stories, reading game logs, checking releases | About $45 or more at list prices | $0 (subscription) |
+| 🔌 Build agent power | 53 minutes of agent run time at about 80 W | About 2 cents | About 2 cents |
+| 🎮 Play-test power | Gaming PC, 4 to 5 hours at about 300 W | About 35 to 40 cents | About 35 to 40 cents |
+| 🐙 GitHub | Builds, releases and the Thunderstore publish (public repo) | Free | $0 |
+| ⚡ Thunderstore | Hosting and downloads | Free | $0 |
+| **Out of pocket** | Electricity only | | **About 40 cents** |
+| **At list prices** | If the tokens had been billed | | **About $58 or more** |
+
+How firm the numbers are:
+
+- **Build agent tokens** are exact. They come from the records of the tool that runs the agents.
+- **Planning session tokens** are counted exactly (about 219,000 output tokens and 69 million cached-read tokens). The dollar figure is a floor, worked out at assumed list prices.
+- **Build agent power:** the run time is exact. The 80 W is the middle of a 70 to 90 W estimate. Only the graphics chip (25 to 29 W) was measured; the rest is estimated.
+- **Play-test power:** the hours and the wattage are both guesses.
+- **Electricity rate:** 26.4 cents per kWh, the owner's local residential rate in 2026.
+
+If the mod changes after 1.0.1, this table is updated and the release above is changed to match.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
