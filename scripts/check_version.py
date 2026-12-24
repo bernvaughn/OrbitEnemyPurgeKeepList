@@ -22,7 +22,7 @@ def csproj_version(root=ROOT):
 
 def changelog_version(root=ROOT):
     for line in (root / "CHANGELOG.md").read_text(encoding="utf-8").splitlines():
-        if line.startswith("## "):
+        if line.startswith("## ") and line[3:].strip().lower() != "unreleased":
             v = line[3:].split(" - ")[0].strip()
             return v.strip("[]").lstrip("v")
     return None

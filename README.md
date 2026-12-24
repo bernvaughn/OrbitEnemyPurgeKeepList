@@ -107,25 +107,31 @@ make lint    # dotnet format --verify-no-changes
 make package # build, check versions, write dist/bernvaughn-OrbitEnemyPurgeKeepList-<version>.zip
 ```
 
-The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. `make package` writes the Thunderstore zip to `dist/`. CI uploads the package as the `bernvaughn-OrbitEnemyPurgeKeepList` artifact. A `v*` tag also attaches the zip to a GitHub release. The version must match in the csproj, `manifest.json`, `thunderstore.toml` and the top `CHANGELOG.md` entry. `make test` also runs the Python checks in `tests/scripts`.
+The DLL is at `src/OrbitEnemyPurgeKeepList/bin/Release/netstandard2.1/OrbitEnemyPurgeKeepList.dll`. `make package` writes the Thunderstore zip to `dist/`. CI uploads the package as the `bernvaughn-OrbitEnemyPurgeKeepList` artifact. The Release workflow attaches the zip to a GitHub release. The version must match in the csproj, `manifest.json`, `thunderstore.toml` and the top `CHANGELOG.md` entry. `make test` also runs the Python checks in `tests/scripts`.
 
 ## Releasing
 
-A `v*` tag builds the zip, makes a GitHub release and then publishes the same zip to Thunderstore. The owner must approve the publish.
+One button does a release. The **release** workflow raises the version, commits to `main`, pushes the tag `vX.Y.Z`, makes the GitHub release with the zip, and publishes the same zip to Thunderstore after the owner approves.
 
 One-time setup:
 
 1. Make a Thunderstore team named `bernvaughn` and add a service account (Team settings, Service accounts).
 2. Save the service account token as the repo secret `THUNDERSTORE_TOKEN`.
 3. Create the GitHub environment `thunderstore` and add the owner as required reviewer.
+4. Let GitHub Actions push to `main`. If `main` is protected by a rule that needs PRs or checks, the workflow cannot push and fails with nothing changed.
+
+Changelog text: in each PR, add entries under `## Unreleased` at the top of `CHANGELOG.md`. The release renames that heading to `## X.Y.Z - YYYY-MM-DD`. It does not add a new empty `Unreleased` section. If `Unreleased` is missing or empty, the release stops and changes nothing.
 
 Each release:
 
-1. Raise the version in the csproj, `manifest.json`, `thunderstore.toml` and `CHANGELOG.md`.
-2. Open a PR and merge it.
-3. Push the tag `vX.Y.Z`.
-4. Open the Actions run and approve the `thunderstore` deployment.
+1. Open Actions, pick **release**, and click **Run workflow** on the `main` branch. Any other branch is refused.
+2. Pick the bump: `patch`, `minor` or `major`.
+3. Open the run and approve the `thunderstore` deployment.
 
-A Thunderstore version cannot be replaced or reused. A bad upload needs a new version. A failed upload leaves the GitHub release in place. Re-run the failed job, or upload the release zip by hand.
+Only one release can run at a time. Nothing is pushed until the build, tests, version check and zip check all pass. Then the commit and the tag are pushed together.
+
+A Thunderstore version cannot be replaced or reused. A bad upload needs a new version. If the publish fails or is rejected, the commit, tag and GitHub release stay. Use **Re-run failed jobs** on the run. Never use **Re-run all jobs**: it would try a second bump. The workflow stops itself if you do.
+
+The `build` workflow is CI only. A `v*` tag pushed by hand now only builds. It makes no release and does not publish.
 
 The package team, community and categories are in `thunderstore.toml`.

@@ -89,6 +89,10 @@ class CheckVersionTest(unittest.TestCase):
         p.write_text(text[: text.index("lethal-company = [\"mods\"")] + "lethal-company = []\n")
         self.assertTrue(any("categories" in e for e in check_version.check(self.root)))
 
+    def test_unreleased_heading_is_ignored(self):
+        self.edit("CHANGELOG.md", "# Changelog\n", "# Changelog\n\n## Unreleased\n\n- New thing.\n")
+        self.assertEqual(check_version.check(self.root), [])
+
     def test_tag_mismatch_fails(self):
         self.assertTrue(any("tag" in e for e in check_version.check(self.root, tag="v9.9.9")))
 
